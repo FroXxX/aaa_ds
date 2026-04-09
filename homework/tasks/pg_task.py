@@ -57,7 +57,10 @@ class ItemStorage:
         # sql injections https://habr.com/ru/articles/148151/.
         await self._pool.executemany(
             "INSERT INTO items (item_id, user_id, title, description) VALUES ($1, $2, $3, $4)",
-            [(item.item_id, item.user_id, item.title, item.description) for item in items],
+            [
+                (item.item_id, item.user_id, item.title, item.description)
+                for item in items
+            ],
         )
 
     async def find_similar_items(
