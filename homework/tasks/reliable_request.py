@@ -18,13 +18,16 @@ async def do_reliable_request(url: str, observer: ResultsObserver) -> None:
 
     Все успешно полученные результаты должны регистрироваться с помощью обсёрвера.
     """
+    max_retries = 10
+    async with httpx.AsyncClient(timeout=httpx.Timeout(15.0)) as client:
+        for _ in range(max_retries):
+            try:
+                response = await client.get(url)
+                response.raise_for_status()
+            except (httpx.HTTPStatusError, httpx.TimeoutException):
+                continue
 
-    async with httpx.AsyncClient() as client:
-        # YOUR CODE GOES HERE
-        response = await client.get(url)
-        response.raise_for_status()
-        data = response.read()
+            observer.observe(response.read())
+            return
 
-        observer.observe(data)
-        return
-        #####################
+        raise RuntimeError(f"Request to {url} failed after {max_retries} retries")
